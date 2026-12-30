@@ -1,0 +1,15 @@
+ReWear with your own Teachable Machine model
+
+1. Unzip this folder. Do not open the app from inside the zip.
+2. Double-click index.html. It opens in Chrome. No Python and no installing.
+3. In step 1 of the app, paste the link to your Teachable Machine model.
+   No link? In Teachable Machine choose Export Model > Tensorflow.js > Download,
+   unzip it, and use "Use downloaded files" to choose all three files together.
+
+Class names in Teachable Machine must be:
+   Good, Torn, Burnt, Stained, Discoloured, No garment
+
+Auction: when a garment is in good condition, the app offers to put it in the auction.
+Bids are saved only in the browser on this device. No real money is used.
+
+To change scores, rules or class names, open rules.js in Notepad, edit, save, and reload the app.

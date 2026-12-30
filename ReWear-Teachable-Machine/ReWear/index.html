@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2f62c0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>ReWear</title>
+<style>
+  :root { --navy: #1b2f6e; --blue: #2f62c0; --gold: #f5c518; --red: #d04020; --green: #2e9e5b; --bg: #edf1fa; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, sans-serif; margin: 0; background: var(--bg); color: #1d2733; }
+  header { background: linear-gradient(135deg, #2a70bc, #3f5bc7 60%, var(--navy)); color: #fff; padding: 18px 16px 34px; display: flex; align-items: center; gap: 14px; border-bottom: 4px solid var(--gold); }
+  header img { height: 72px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  header h1 { margin: 0; font-size: 24px; letter-spacing: .5px; }
+  header p { margin: 2px 0 0; font-size: 13px; opacity: .85; }
+  main { padding: 0 14px 30px; max-width: 480px; margin: -20px auto 0; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; margin-top: 14px; box-shadow: 0 4px 14px rgba(27,47,110,.14); border-top: 3px solid var(--blue); animation: rise .35s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  h2 { margin: 0 0 10px; font-size: 16px; color: var(--navy); }
+  h2 span { background: var(--gold); color: var(--navy); border-radius: 50%; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; margin-right: 8px; }
+  #drop { border: 2px dashed var(--blue); border-radius: 12px; padding: 22px 10px; text-align: center; color: #4a5f95; cursor: pointer; background: #f3f6fd; }
+  #drop svg { width: 44px; height: 44px; fill: none; stroke: var(--navy); stroke-width: 1.6; }
+  #preview { width: 100%; border-radius: 12px; display: none; max-height: 340px; object-fit: contain; background: #f0f0f0; }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; color: #44566a; }
+  .row { display: flex; gap: 10px; } .row > div { flex: 1; }
+  select { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid #c5d2e0; background: #fff; }
+  button.go { width: 100%; margin-top: 16px; padding: 15px; font-size: 17px; font-weight: 700; color: var(--navy); background: linear-gradient(135deg, var(--gold), #ffd95a); border: 0; border-radius: 12px; box-shadow: 0 4px 10px rgba(249,195,19,.45); }
+  button.go:active { transform: scale(.98); }
+  #status { display: none; text-align: center; font-weight: 600; }
+  .bad { color: #c62828; }
+  #badge { display: inline-block; padding: 8px 16px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 18px; }
+  .top { display: flex; align-items: center; gap: 16px; }
+  #ring { width: 96px; height: 96px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; }
+  #ring div { width: 74px; height: 74px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1; }
+  #ring small { font-size: 11px; font-weight: 500; color: #7a8ca0; margin-top: 2px; }
+  #reason { margin: 8px 0 0; font-size: 14px; color: #44566a; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 13px; }
+  .bar-row .n { width: 86px; color: #44566a; } .bar-row .v { width: 28px; text-align: right; font-weight: 700; }
+  .bar { flex: 1; background: #e3eaf2; border-radius: 6px; height: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 6px; transition: width .6s; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #e6ecfa; color: var(--navy); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; }
+  .tabs { display: flex; gap: 8px; margin-top: 30px; }
+  .tabs button { flex: 1; padding: 12px; font-size: 15px; font-weight: 700; border: 0; border-radius: 12px; background: #d9e2f6; color: var(--navy); cursor: pointer; }
+  .tabs button.on { background: var(--navy); color: #fff; }
+  .lot img { width: 100%; max-height: 240px; object-fit: contain; background: #f0f0f0; border-radius: 12px; }
+  .lot .price { font-size: 22px; font-weight: 800; color: var(--navy); margin: 8px 0 0; }
+  .lot .bidrow { display: flex; gap: 8px; margin-top: 10px; } .lot .bidrow button { margin: 0; flex: none; }
+  textarea { width: 100%; padding: 12px; font: inherit; font-size: 15px; border-radius: 10px; border: 1px solid #c5d2e0; }
+  dl { margin: 0; font-size: 14px; } dt { font-weight: 700; color: var(--navy); margin-top: 8px; } dd { margin: 2px 0 0; color: #44566a; }
+  .lot .pitch { font-size: 15px; margin: 10px 0 0; white-space: pre-line; }
+  .lot.ended { opacity: .8; }
+  input[type=text] { width: 100%; padding: 12px; font-size: 16px; border-radius: 10px; border: 1px solid #c5d2e0; }
+  button.small { padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--navy); background: #e6ecfa; border: 0; border-radius: 10px; margin-top: 10px; cursor: pointer; }
+  .hint { font-size: 13px; color: #44566a; margin: 6px 0 0; } .ok { color: #1f7a45; }
+  footer { text-align: center; font-size: 12px; color: #7a8ca0; margin: 20px 0; }
+</style>
+</head>
+<body>
+<header>
+  <img src="amity-logo.png" alt="Amity International School" onerror="this.style.display='none'">
+  <div><h1>ReWear</h1><p>Smart clothing check: wear, reuse, donate or recycle</p></div>
+</header>
+<main>
+  <nav class="tabs">
+    <button id="tab_check" class="on">Check clothes</button>
+    <button id="tab_auction">Auction <span id="open_count"></span></button>
+  </nav>
+  <div id="page_check">
+  <div class="card">
+    <h2><span>1</span>Your trained model</h2>
+    <p class="hint" id="model_state">Loading...</p>
+    <div id="model_form" style="display:none">
+      <label for="model_link">Teachable Machine link</label>
+      <input type="text" id="model_link" placeholder="https://teachablemachine.withgoogle.com/models/...">
+      <button class="small" id="use_link">Use this link</button>
+      <button class="small" id="use_files">Use downloaded files</button>
+      <input type="file" id="model_files" multiple style="display:none">
+    </div>
+    <button class="small" id="change_model" style="display:none">Change model</button>
+  </div>
+
+  <div class="card">
+    <h2><span>2</span>Add a photo</h2>
+    <input type="file" id="file" accept="image/*" style="display:none">
+    <div id="drop" onclick="document.getElementById('file').click()">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      <div><b>Tap to take a photo or choose from gallery</b></div>
+      <div style="font-size:12px;margin-top:4px">Lay the garment flat on a plain background</div>
+    </div>
+    <img id="preview" onclick="document.getElementById('file').click()">
+  </div>
+
+  <div class="card">
+    <h2><span>3</span>About the garment</h2>
+    <label>Type of clothing</label>
+    <select id="cloth_type"></select>
+    <label for="material">Material (look at the care label)</label>
+    <select id="material"></select>
+    <div class="row">
+      <div><label>My size</label>
+        <select id="my_size"><option>xs</option><option>s</option><option selected>m</option><option>l</option><option>xl</option><option>xxl</option></select></div>
+      <div><label>Size on tag</label>
+        <select id="tag_size"><option>xs</option><option>s</option><option selected>m</option><option>l</option><option>xl</option><option>xxl</option></select></div>
+    </div>
+    <button class="go" onclick="run()">Analyze my clothes</button>
+  </div>
+
+  <div class="card" id="status"></div>
+
+  <div class="card" id="result" style="display:none">
+    <div class="top">
+      <div id="ring"><div><span id="total"></span><small>/ 100</small></div></div>
+      <div><span id="badge"></span><p id="reason"></p></div>
+    </div>
+  </div>
+  <div class="card" id="detail" style="display:none">
+    <div id="note" style="display:none;background:#fff6dd;border-left:4px solid var(--gold);padding:8px 10px;border-radius:6px;font-size:13px;margin-bottom:12px"></div>
+    <h2>What your model said</h2>
+    <div id="model_bars"></div>
+    <h2 style="margin-top:14px">Score breakdown</h2>
+    <div id="scores"></div>
+    <h2 style="margin-top:14px">What the app found</h2>
+    <div class="chips" id="found"></div>
+  </div>
+  <div class="card" id="about" style="display:none">
+    <h2>About this garment</h2>
+    <dl id="about_list"></dl>
+    <p class="hint">Based on the type and material you chose, not on the photo.</p>
+  </div>
+  <div class="card" id="sell" style="display:none">
+    <h2>Sell it in the auction</h2>
+    <p class="hint">Your model says this garment is in good condition, so someone else can buy it.</p>
+    <label for="sell_title">Name of the garment</label>
+    <input type="text" id="sell_title" maxlength="60" placeholder="Blue cotton shirt">
+    <label for="sell_pitch">Sales pitch</label>
+    <textarea id="sell_pitch" rows="6" maxlength="500"></textarea>
+    <p class="hint">Make it your own, but keep it true. Check the colour, because the app can get it wrong.</p>
+    <label for="sell_name">Your nickname</label>
+    <input type="text" id="sell_name" maxlength="30">
+    <div class="row">
+      <div><label for="sell_start">Starting price (<span class="cur"></span>)</label>
+        <input type="text" inputmode="numeric" id="sell_start" value="50"></div>
+      <div><label for="sell_time">Open for</label>
+        <select id="sell_time"><option value="2">2 minutes</option><option value="10" selected>10 minutes</option><option value="60">1 hour</option><option value="1440">1 day</option><option value="10080">1 week</option></select></div>
+    </div>
+    <label id="sell_check_row" style="display:none;font-weight:400"><input type="checkbox" id="sell_check"> The model was not sure. A person has checked that this garment is in good condition.</label>
+    <button class="go" id="sell_go">Put in auction</button>
+    <p class="hint bad" id="sell_error" role="alert"></p>
+  </div>
+  </div>
+  <div id="page_auction" style="display:none">
+    <div class="card">
+      <h2>Auction</h2>
+      <p class="hint">Practice auction: bids are saved on this device only, and no real money is used.</p>
+      <label for="bid_name">Your nickname for bidding</label>
+      <input type="text" id="bid_name" maxlength="30">
+    </div>
+    <div id="lots"></div>
+  </div>
+  <footer>ReWear - Amity International School project</footer>
+</main>
+<script src="lib/tf.min.js"></script>
+<script src="rules.js"></script>
+<script src="student-model.js"></script>
+<script src="analyzer.js"></script>
+<script src="auction.js"></script>
+<script src="garment-info.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let img = null;
+const cfg = REWEAR_RULES;
+const LABELS = { holes: "Tears / burns", stains: "Stains", fade: "Colour fade", size: "Size fit", trend: "Trend match" };
+
+$("cloth_type").innerHTML = Object.keys(cfg.cloth_types).map(t => `<option>${t}</option>`).join("");
+$("material").innerHTML = Object.keys(cfg.materials).map(m => `<option>${m}</option>`).join("");
+
+function factList(list, facts) {
+  list.replaceChildren(...facts.flatMap(([name, text]) => [el("dt", name), el("dd", text)]));
+}
+
+function showModel(text, kind) {
+  const m = StudentModel.current;
+  $("model_state").textContent = text || (m ? "Ready. Your model knows: " + m.labels.join(", ") : "Paste the link to the model you trained in Teachable Machine.");
+  $("model_state").className = "hint " + (kind || (m ? "ok" : ""));
+  const open = kind === "bad" || (!m && kind !== "wait");
+  $("model_form").style.display = open ? "block" : "none";
+  $("change_model").style.display = m && !open ? "inline-block" : "none";
+}
+async function loadModel(job) {
+  showModel("Loading your model...", "wait");
+  try { await job(); showModel(); } catch (e) { showModel(e.message, "bad"); }
+}
+loadModel(() => StudentModel.restore(cfg));
+$("use_link").onclick = () => loadModel(() => StudentModel.fromLink($("model_link").value, cfg));
+$("use_files").onclick = () => $("model_files").click();
+$("model_files").onchange = e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) loadModel(() => StudentModel.fromFiles(f, cfg)); };
+$("change_model").onclick = () => { $("model_form").style.display = "block"; $("change_model").style.display = "none"; };
+
+$("file").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  img = new Image();
+  img.onload = () => {
+    $("preview").src = img.src;
+    $("preview").style.display = "block";
+    $("drop").style.display = "none";
+  };
+  img.src = URL.createObjectURL(f);
+  ["status", "result", "detail", "about", "sell"].forEach(i => $(i).style.display = "none");
+};
+
+function status(text, bad) {
+  const s = $("status");
+  s.textContent = text;
+  s.className = "card" + (bad ? " bad" : "");
+  s.style.display = "block";
+}
+
+function reject(reason) {
+  const s = $("status");
+  s.innerHTML = `<div style="font-size:18px;margin-bottom:6px">Cannot analyze this photo</div><div style="font-weight:400;color:#44566a">${reason}</div>`;
+  s.className = "card bad";
+  s.style.display = "block";
+  s.scrollIntoView({ behavior: "smooth" });
+}
+
+function draw(maxSide) {
+  const scale = Math.min(maxSide / img.naturalWidth, maxSide / img.naturalHeight, 1);
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+  c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  return ctx.getImageData(0, 0, c.width, c.height);
+}
+
+// Teachable Machine looks at the middle square of a photo, so the app does the same.
+function square(size) {
+  const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+  return c;
+}
+
+const colourFor = v => v >= 75 ? "#2e9e5b" : v >= 50 ? "#f0a500" : "#d94141";
+function badgeColour(a) {
+  a = a.toLowerCase();
+  return a.startsWith("wear") ? "#2e9e5b" : a.startsWith("reuse") ? "#2f62c0" : a.startsWith("donate") ? "#e08a00" : "#d04020";
+}
+
+async function run() {
+  if (!img) return status("Please add a photo first.", true);
+  if (!StudentModel.current) return status("Please add your trained model first (step 1).", true);
+  ["result", "detail", "about", "sell"].forEach(i => $(i).style.display = "none");
+  status("Asking your model...");
+  await new Promise(r => setTimeout(r, 60));
+  let seen;
+  try { seen = await StudentModel.predict(square(224)); }
+  catch (e) { console.warn(e); return status("Your model could not check this photo. Reload the page and try again.", true); }
+  const best = seen[0], meaning = StudentModel.classFor(best.label, cfg), percent = v => Math.round(v * 100) + "%";
+  if (meaning.reject)
+    return reject(`Your model is ${percent(best.p)} sure that there is no garment here. Please upload a clear photo of one garment laid flat on a plain background.`);
+
+  // The model judges the condition. Colour and pattern, used for the trend score, are measured from the photo.
+  const small = draw(160);
+  const measured = Analyzer.analyzeImage(small.data, small.width, small.height);
+  const looks = measured.error ? { colour: "unknown", pattern: "unknown" } : { colour: measured.colour, pattern: measured.pattern };
+  const found = { ...looks, ...meaning };
+  const notes = [];
+  if (best.p * 100 < cfg.sure_from) notes.push(`Your model is not sure: ${percent(best.p)} ${best.label}, ${percent(seen[1].p)} ${seen[1].label}. A person should check this garment.`);
+  if (measured.error) notes.push("Colour and pattern could not be measured, so the trend score is an average guess. A plain background works best.");
+
+  const d = Analyzer.evaluate(found, { my_size: $("my_size").value, tag_size: $("tag_size").value, cloth_type: $("cloth_type").value }, cfg);
+
+  $("status").style.display = "none";
+  $("badge").textContent = d.recommendation;
+  $("badge").style.background = badgeColour(d.recommendation);
+  $("reason").textContent = d.reason;
+  $("total").textContent = Math.round(d.total_score);
+  $("ring").style.background = `conic-gradient(${colourFor(d.total_score)} ${d.total_score * 3.6}deg, #e3eaf2 0)`;
+  $("scores").innerHTML = Object.entries(d.scores).map(([k, v]) =>
+    `<div class="bar-row"><span class="n">${LABELS[k] || k}</span><span class="bar"><i style="width:${v}%;background:${colourFor(v)}"></i></span><span class="v">${Math.round(v)}</span></div>`).join("");
+  const f = d.findings;
+  $("found").innerHTML = [
+    `Condition: ${best.label}`,
+    `Size: you ${$("my_size").value.toUpperCase()} vs tag ${$("tag_size").value.toUpperCase()} (${f.size_diff === 0 ? "fits" : f.size_diff + " size" + (f.size_diff > 1 ? "s" : "") + " apart"})`,
+    `Colour: ${f.colour}`, `Pattern: ${f.pattern}`, `Style: ${f.style}`, `Trend: ${f.trend_score}`,
+  ].map(t => `<span class="chip">${t.replace(/[<&]/g, "")}</span>`).join("");
+  $("model_bars").innerHTML = seen.map(q =>
+    `<div class="bar-row"><span class="n"></span><span class="bar"><i style="width:${q.p * 100}%;background:#2f62c0"></i></span><span class="v" style="width:38px">${percent(q.p)}</span></div>`).join("");
+  $("model_bars").querySelectorAll(".n").forEach((n, i) => n.textContent = seen[i].label);
+  $("note").textContent = notes.join(" ");
+  $("note").style.display = notes.length ? "block" : "none";
+  ["result", "detail"].forEach(i => $(i).style.display = "block");
+  const facts = GarmentInfo.describe($("cloth_type").value, $("material").value, cfg);
+  factList($("about_list"), facts);
+  $("about").style.display = "block";
+  if (Auction.canSell(best.label, d.recommendation, cfg)) offerToSell(best.p * 100 < cfg.sure_from, f.colour, facts);
+  $("result").scrollIntoView({ behavior: "smooth" });
+}
+
+// ---- Auction ----
+const money = n => cfg.auction.currency + n;
+document.querySelectorAll(".cur").forEach(e => e.textContent = cfg.auction.currency);
+let selling = null;
+
+// Remembers the checked photo, type and size, so that a later change in the form cannot swap the garment.
+function offerToSell(unsure, colour, facts) {
+  const c = square(400);
+  selling = { type: $("cloth_type").value, size: $("tag_size").value, photo: c.toDataURL("image/jpeg", 0.75), unsure, facts };
+  $("sell_pitch").value = GarmentInfo.pitch({ ...selling, material: $("material").value, colour }, cfg);
+  $("sell_title").value = "";
+  $("sell_check").checked = false;
+  $("sell_check_row").style.display = unsure ? "block" : "none";
+  $("sell_error").textContent = "";
+  $("sell").style.display = "block";
+}
+
+$("sell_go").onclick = () => {
+  try {
+    if (selling.unsure && !$("sell_check").checked) throw new Error("Please ask a person to check the garment, then tick the box.");
+    Auction.add({ ...selling, title: $("sell_title").value, pitch: $("sell_pitch").value, seller: $("sell_name").value, start: $("sell_start").value, minutes: $("sell_time").value }, Date.now());
+  } catch (e) { $("sell_error").textContent = e.message; return; }
+  $("sell").style.display = "none";
+  showPage("auction");
+};
+
+function showPage(name) {
+  for (const p of ["check", "auction"]) {
+    $("page_" + p).style.display = p === name ? "block" : "none";
+    $("tab_" + p).className = p === name ? "on" : "";
+  }
+  drawLots();
+  scrollTo(0, 0);
+}
+$("tab_check").onclick = () => showPage("check");
+$("tab_auction").onclick = () => showPage("auction");
+
+function el(tag, text, className) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (className) e.className = className;
+  return e;
+}
+
+function drawLots() {
+  const now = Date.now(), lots = Auction.load(), open = lots.filter(l => Auction.isOpen(l, now));
+  $("open_count").textContent = open.length ? `(${open.length})` : "";
+  $("lots").replaceChildren(...[...open, ...lots.filter(l => !open.includes(l))].map(lot => {
+    const live = Auction.isOpen(lot, now), top = Auction.topBid(lot), card = el("div", "", "card lot" + (live ? "" : " ended"));
+    const pic = el("img");
+    pic.src = lot.photo; pic.alt = lot.title;
+    const time = el("p", Auction.timeLeft(lot, now), "hint time");
+    time.dataset.id = lot.id;
+    card.append(el("h2", lot.title), pic,
+      el("p", top ? (live ? "Highest bid: " : "Sold for ") + money(top.amount) + (live ? " by " : " to ") + top.name : live ? "Starts at " + money(lot.start) : "Not sold: no bids", "price"),
+      el("p", `${lot.type}, size ${lot.size.toUpperCase()}, from ${lot.seller}`, "hint"), time);
+    if (lot.pitch) pic.after(el("p", lot.pitch, "pitch"));
+    if (lot.facts && lot.facts.length) {
+      const more = el("details"), list = el("dl");
+      more.append(el("summary", "More about this garment", "hint"), list);
+      factList(list, lot.facts);
+      card.append(more);
+    }
+    if (lot.bids.length > 1) card.append(el("p", "Earlier bids: " + lot.bids.slice(0, -1).reverse().map(b => `${b.name} ${money(b.amount)}`).join(", "), "hint"));
+    if (live) {
+      const row = el("div", "", "bidrow"), box = el("input"), go = el("button", "Bid", "small"), error = el("p", "", "hint bad");
+      box.type = "text"; box.inputMode = "numeric"; box.value = Auction.nextBid(lot, cfg);
+      box.setAttribute("aria-label", "Your bid for " + lot.title);
+      error.setAttribute("role", "alert");
+      go.onclick = () => {
+        try { Auction.bid(lot.id, $("bid_name").value, box.value, Date.now(), cfg); drawLots(); }
+        catch (e) { error.textContent = e.message; }
+      };
+      row.append(box, go);
+      card.append(row, error);
+    }
+    const del = el("button", "Remove", "small");
+    del.onclick = () => {
+      if (del.textContent === "Remove") { del.textContent = "Tap again to remove"; return; }
+      Auction.remove(lot.id);
+      drawLots();
+    };
+    card.append(del);
+    return card;
+  }));
+  if (!lots.length) $("lots").append(el("div", "Nothing here yet. Check a garment first. If it is in good condition, you can put it in the auction.", "card hint"));
+}
+// Updates only the clocks, so that a bid someone is typing is not lost. Redraws when an auction ends.
+setInterval(() => {
+  const now = Date.now(), lots = Auction.load();
+  let ended = false;
+  document.querySelectorAll("#lots .time").forEach(t => {
+    const lot = lots.find(l => l.id === t.dataset.id), text = lot ? Auction.timeLeft(lot, now) : "Ended";
+    if (text === "Ended" && t.textContent !== "Ended") ended = true;
+    t.textContent = text;
+  });
+  if (ended) drawLots();
+}, 1000);
+addEventListener("storage", e => { if (e.key === Auction.KEY) drawLots(); });
+drawLots();
+
+if (location.protocol !== "file:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
